@@ -12,6 +12,7 @@
     "lint:fix": "biome lint --write .",
     "format": "prettier --write .",
     "test": "vitest run",
+    "typecheck": "tsc",
     "worker:dev": "wrangler dev",
     "worker:deploy": "wrangler deploy",
     "prepare": "husky"
