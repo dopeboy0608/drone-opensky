@@ -9,7 +9,6 @@ import { AirspaceLegend } from '@/features/airspace/components/AirspaceLegend';
 import { AirspacePolygonLayer } from '@/features/airspace/components/AirspacePolygonLayer';
 import { AirspaceWmsLayer } from '@/features/airspace/components/AirspaceWmsLayer';
 import { AirspaceZoneOverlay } from '@/features/airspace/components/AirspaceZoneOverlay';
-import { ZoneHighlightPolygon } from '@/features/airspace/components/ZoneHighlightPolygon';
 import { AddressSearch } from '@/features/map/components/AddressSearch';
 import { MapControls } from '@/features/map/components/MapControls';
 import { useAirspaceMapInteraction } from '@/features/airspace/hooks/useAirspaceMapInteraction';
@@ -144,13 +143,6 @@ export const MapView = () => {
           />
         ))}
         {renderMode === 'wms' && <AirspaceWmsLayer />}
-        {selectedZone?.geometry && selectedZone.zoneType && (
-          <ZoneHighlightPolygon
-            geometry={selectedZone.geometry}
-            zoneType={selectedZone.zoneType}
-            onPointClick={handlePointClick}
-          />
-        )}
         {selectedZone && (
           <AirspaceZoneOverlay
             position={selectedZone.position}
