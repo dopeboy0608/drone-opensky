@@ -72,6 +72,15 @@ VWorld WFS API (EPSG:4326, GeoJSON)
 - 두 신호가 섞인 이슈는 핵심 리스크에 더 가까운 쪽으로 정하고 이유를 짧게 설명한다.
 - 두 경로 모두 CLAUDE.md의 이슈/브랜치 컨벤션을 따르고, 커밋/PR/머지는 사용자의 명시적 요청이 있을 때만 한다(CLAUDE.md 전략 규칙에 달리 적힌 경우 제외).
 
+## CI 구성
+
+`.github/workflows/ci.yml`의 `check` 잡이 PR과 master push에서 `typecheck → lint → format:check → test → build` 순서로 실행된다 (이슈 #12, #122).
+
+- `typecheck`는 Rsbuild(SWC)가 빌드 때 타입을 검사하지 않아 타입 오류를 막는 유일한 게이트다.
+- `build`는 `VITE_` 키 없이도 통과하므로 PR 단계에 둔다.
+- `server/` 타입체크는 #119에서 `server/` 빌드 방식이 정해진 뒤 추가한다. master 브랜치 보호 규칙(필수 체크 지정)은 1인 프로젝트라 보류한다.
+- 커버리지는 `pnpm test:coverage`로 로컬에서만 확인하고 CI에는 넣지 않았다. 임계값 기준이 아직 없어서다.
+
 ## Kakao Maps SDK 모킹 전략
 
 `react-kakao-maps-sdk`의 `useKakaoLoader`는 실제로 `<script>` 태그를 주입해 Kakao SDK를

@@ -15,10 +15,14 @@
 - `pnpm lint:fix` — Biome 린트 자동 수정
 - `pnpm format` — Prettier로 코드 포맷
 - `pnpm test` — Vitest 실행 (watch 모드 없음, 1회 실행)
+- `pnpm test:watch` — Vitest watch 모드 (개발 중 수동 실행용)
+- `pnpm test:coverage` — 커버리지 리포트 (`coverage/`, git 제외)
+- `pnpm typecheck` — TypeScript 타입 검사 (`tsc`)
+- `pnpm format:check` — Prettier 검사만 수행 (CI에서 사용)
 
 ## 코드 작성 후 규칙
 
-- 코드를 작성하거나 수정한 뒤에는 커밋 전에 `pnpm format`(Prettier)과 `pnpm lint`(Biome)를 실행해 포맷/린트 이슈를 정리한다. husky + lint-staged pre-commit 훅이 커밋 시 변경 파일에 대해 이를 자동 실행한다.
+- 코드를 작성하거나 수정한 뒤에는 커밋 전에 `pnpm format`(Prettier), `pnpm lint`(Biome), `pnpm typecheck`를 실행해 포맷/린트 이슈를 정리한다. husky + lint-staged pre-commit 훅이 커밋 시 변경 파일에 대해 이를 자동 실행한다.
 - **신규 코드**(이번 작업에서 새로 추가한 파일/함수/컴포넌트 — 기존 파일 안에 섞여 있어도 신규 추가분 기준)는 작업을 마무리할 때 `/code-organizer` 스킬(dopeboy0608-skills 플러그인)로 import 순서와 훅/상태/이펙트 구조를 정렬하고, 이후 필요하다고 판단되면 `/fowler-refactor`(같은 플러그인)로 구조 개선을 제안받아 검토한다(코드 적용은 사용자 승인 후에만).
 - **기존 코드 수정**은 대량 diff로 협업자와 충돌할 수 있으므로 `/code-organizer`를 자동 적용하지 않는다. 사용자가 필요하다고 판단해 명시적으로 요청할 때만 정렬한다. `/fowler-refactor`도 기본적으로 사용하지 않고, 사용자가 명시적으로 호출할 때만 예외로 적용을 검토한다.
 - 코드에는 WHY(왜 이렇게 했는지: 숨은 제약, 비직관적인 동작 이유, 트레이드오프 등)를 설명하는 주석을 남긴다. WHAT(무엇을 하는지)은 이름으로 표현하고 주석으로 반복하지 않는다. 이 규칙은 Claude Code의 기본 "주석 없이 작성" 동작보다 우선한다.
