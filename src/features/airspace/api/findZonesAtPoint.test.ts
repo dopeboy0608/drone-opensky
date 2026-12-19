@@ -61,7 +61,6 @@ describe('findZonesAtPoint', () => {
     expect(await findZonesAtPoint(POINT, ['lt_c_aisprhc', 'lt_c_aisctrc'])).toEqual({
       zones: ['관제권'],
       hasFailure: false,
-      geometry: containing.geometry.coordinates,
     });
   });
 
@@ -105,7 +104,6 @@ describe('findZonesAtPoint', () => {
     expect(await findZonesAtPoint(POINT, ['lt_c_aisprhc', 'lt_c_aisctrc'])).toEqual({
       zones: ['관제권'],
       hasFailure: true,
-      geometry: containing.geometry.coordinates,
     });
   });
 
@@ -122,60 +120,6 @@ describe('findZonesAtPoint', () => {
     });
 
     await expect(findZonesAtPoint(POINT, ['lt_c_aisprhc'])).rejects.toThrow();
-  });
-
-  describe('판정 구역 지오메트리 (#126)', () => {
-    const outer = featureOf(ring(0, 0, 20, 20));
-
-    it('겹침이 있으면 최상위 구역에서 클릭 지점을 포함한 feature의 좌표를 반환한다', async () => {
-      respondBy({
-        lt_c_aisprhc: () => collection(nearbyOnly, containing),
-        lt_c_aisctrc: () => collection(outer),
-      });
-
-      const result = await findZonesAtPoint(POINT, ['lt_c_aisprhc', 'lt_c_aisctrc']);
-
-      expect(result.zones).toEqual(['비행금지구역', '관제권']);
-      expect(result.geometry).toEqual(containing.geometry.coordinates);
-    });
-
-    it('구역이 없으면 지오메트리가 없다', async () => {
-      respondBy({ lt_c_aisprhc: () => collection(nearbyOnly) });
-
-      expect((await findZonesAtPoint(POINT, ['lt_c_aisprhc'])).geometry).toBeUndefined();
-    });
-
-    it('typenames가 비어 있으면 지오메트리가 없다', async () => {
-      expect((await findZonesAtPoint(POINT, [])).geometry).toBeUndefined();
-    });
-
-    it('최상위 조회가 실패하면 찾은 것 중 첫 구역의 지오메트리를 쓴다', async () => {
-      respondBy({
-        lt_c_aisprhc: () => HttpResponse.error(),
-        lt_c_aisctrc: () => collection(outer),
-      });
-
-      const result = await findZonesAtPoint(POINT, ['lt_c_aisprhc', 'lt_c_aisctrc']);
-
-      expect(result.geometry).toEqual(outer.geometry.coordinates);
-    });
-
-    it('진행 알림은 최상위가 확정된 첫 호출부터 같은 최상위 지오메트리를 넘긴다', async () => {
-      respondBy({
-        lt_c_aisprhc: () => collection(containing),
-        lt_c_aisctrc: () => collection(outer),
-      });
-      const geometries: unknown[] = [];
-
-      await findZonesAtPoint(POINT, ['lt_c_aisprhc', 'lt_c_aisctrc'], {
-        onProgress: (_zones, geometry) => geometries.push(geometry),
-      });
-
-      expect(geometries).toEqual([
-        containing.geometry.coordinates,
-        containing.geometry.coordinates,
-      ]);
-    });
   });
 
   describe('진행 알림 (최상위 구역을 먼저 보여 주기)', () => {

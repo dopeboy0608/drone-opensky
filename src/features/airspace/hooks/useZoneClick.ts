@@ -71,10 +71,10 @@ export const useZoneClick = ({
       setPendingPosition(point);
 
       try {
-        const { zones, hasFailure, geometry } = await findZonesAtPoint(point, typenames, {
+        const { zones, hasFailure } = await findZonesAtPoint(point, typenames, {
           signal,
           // 최상위 구역이 확정되면 나머지 겹침 확인을 기다리지 않고 바로 안내를 열고, 겹친 구역은 도착하는 대로 덧붙인다.
-          onProgress: (found, geometry) => {
+          onProgress: (found) => {
             if (!isLatest()) {
               return;
             }
@@ -83,7 +83,6 @@ export const useZoneClick = ({
             selectZone({
               position: point,
               zoneType: found[0],
-              geometry,
               overlap: { zoneTypes: found.slice(1), isComplete: false, hasFailure: false },
             });
           },
@@ -97,7 +96,6 @@ export const useZoneClick = ({
         selectZone({
           position: point,
           zoneType: zones[0] ?? null,
-          geometry,
           overlap:
             zones.length > 0
               ? { zoneTypes: zones.slice(1), isComplete: true, hasFailure }
