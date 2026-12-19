@@ -40,5 +40,13 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      - name: Format check
+        run: pnpm format:check
+
       - name: Test
         run: pnpm test
+
+      # VITE_ 키 없이도 빌드가 통과함을 확인했다. 배포 워크플로우는 master에서만 빌드하므로
+      # PR 단계에서 빌드 오류를 미리 잡는다.
+      - name: Build
+        run: pnpm build
