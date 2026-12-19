@@ -75,6 +75,9 @@ export const STACK_Z_INDEX_BY_LABEL: Record<string, number> = Object.fromEntries
   LAYER_STACK_ORDER.map((typename, index) => [TYPENAME_ZONE_LABELS[typename], index + 1]),
 );
 
+// 선택된 구역을 강조하는 폴리곤의 zIndex. 종류별 쌓임(1~12)보다 항상 위에 둔다(#116).
+export const HIGHLIGHT_Z_INDEX = LAYER_STACK_ORDER.length + 1;
+
 // 클릭 조회 대상. 범례 필터(표시 여부)와 무관하게 전부 조회한다. 숨긴 구역 위를 클릭했을 때 "규제 없음"으로 보이면
 // 오해를 부르기 때문이다(#27). 순서는 우선순위(위험도 높은 순)다.
 export const ALL_ZONE_TYPENAMES: string[] = Object.keys(TYPENAME_ZONE_LABELS);
