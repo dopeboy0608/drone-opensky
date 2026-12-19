@@ -3,7 +3,12 @@ import { isPointInMultiPolygon } from '@/features/airspace/utils/isPointInMultiP
 
 import { TYPENAME_ZONE_LABELS } from '@/features/airspace/constants';
 
-type Settled = { status: 'fulfilled'; isInside: boolean } | { status: 'rejected'; reason: unknown };
+type MultiPolygonCoordinates = number[][][][];
+
+// geometry가 있으면 클릭 지점이 그 구역 안이라는 뜻이다. 판정에 쓴 지오메트리를 버리지 않고 강조 폴리곤에 쓰기 위해 함께 둔다(#116).
+type Settled =
+  | { status: 'fulfilled'; geometry: MultiPolygonCoordinates | undefined }
+  | { status: 'rejected'; reason: unknown };
 
 // 바깥 취소(새 클릭)와 안쪽 취소(결과가 확정돼 남은 요청이 필요 없어짐)를 하나의 신호로 합친다.
 const linkAbortSignals = (outer?: AbortSignal) => {
@@ -32,9 +37,10 @@ const startPointQueries = (
     fetchAirspaceZonesAtPoint(typename, point, signal).then(
       (collection): Settled => ({
         status: 'fulfilled',
-        isInside: collection.features.some((feature) =>
+        // BBOX에 걸렸어도 지점을 포함하지 않는 feature가 섞여 있어, 포함하는 feature의 좌표만 쓴다.
+        geometry: collection.features.find((feature) =>
           isPointInMultiPolygon(point, feature.geometry.coordinates),
-        ),
+        )?.geometry.coordinates,
       }),
       (reason): Settled => ({ status: 'rejected', reason }),
     ),
@@ -45,12 +51,14 @@ export interface ZonesAtPoint {
   zones: string[];
   // 일부 요청이 실패했다. 겹친 구역이 빠졌을 수 있다는 뜻이다.
   hasFailure: boolean;
+  // 최상위 구역에서 클릭 지점을 포함한 feature의 좌표. 구역이 없으면 없다(강조에 쓴다, #116).
+  geometry?: MultiPolygonCoordinates;
 }
 
 interface FindZonesAtPointOptions {
   signal?: AbortSignal;
   // 구역이 하나 확정될 때마다 지금까지의 목록으로 호출한다. 최상위 구역을 나머지 응답을 기다리지 않고 먼저 보여 주기 위함이다.
-  onProgress?: (zones: string[]) => void;
+  onProgress?: (zones: string[], geometry: MultiPolygonCoordinates | undefined) => void;
 }
 
 // 클릭 지점이 속한 모든 구역 종류(한글 라벨)를 우선순위 순서로 찾는다. 없으면 빈 목록.
@@ -68,6 +76,8 @@ export const findZonesAtPoint = async (
 
   try {
     const zones: string[] = [];
+    // 우선순위 순으로 확인하므로 처음 찾은 구역이 최상위다. 겹침이 추가되어도 바뀌지 않는다.
+    let topGeometry: MultiPolygonCoordinates | undefined;
     let firstFailure: Extract<Settled, { status: 'rejected' }> | undefined;
 
     for (const [index, pending] of settled.entries()) {
@@ -84,9 +94,10 @@ export const findZonesAtPoint = async (
 
       const label = TYPENAME_ZONE_LABELS[typenames[index]];
 
-      if (result.isInside && label !== undefined) {
+      if (result.geometry && label !== undefined) {
         zones.push(label);
-        onProgress?.([...zones]);
+        topGeometry ??= result.geometry;
+        onProgress?.([...zones], topGeometry);
       }
     }
 
@@ -96,7 +107,7 @@ export const findZonesAtPoint = async (
       throw firstFailure.reason;
     }
 
-    return { zones, hasFailure: firstFailure !== undefined };
+    return { zones, hasFailure: firstFailure !== undefined, geometry: topGeometry };
   } finally {
     // 끝났거나 오류·취소로 중단되면 아직 진행 중인 나머지 요청은 끊는다.
     linked.abort();

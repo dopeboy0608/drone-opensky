@@ -56,6 +56,7 @@ describe('useZoneClick', () => {
     expect(selectZone).toHaveBeenLastCalledWith({
       position: POINT,
       zoneType: '비행금지구역',
+      geometry: square,
       overlap: { zoneTypes: [], isComplete: true, hasFailure: false },
     });
   });
@@ -290,6 +291,7 @@ describe('useZoneClick 조회 중 비활성화', () => {
     expect(selectZone).toHaveBeenLastCalledWith({
       position: POINT,
       zoneType: '비행금지구역',
+      geometry: square,
       overlap: { zoneTypes: [], isComplete: true, hasFailure: false },
     });
   });
@@ -364,16 +366,19 @@ describe('useZoneClick 겹침과 중복 클릭 (#27)', () => {
       {
         position: POINT,
         zoneType: '비행금지구역',
+        geometry: square,
         overlap: { zoneTypes: [], isComplete: false, hasFailure: false },
       },
       {
         position: POINT,
         zoneType: '비행금지구역',
+        geometry: square,
         overlap: { zoneTypes: ['관제권'], isComplete: false, hasFailure: false },
       },
       {
         position: POINT,
         zoneType: '비행금지구역',
+        geometry: square,
         overlap: { zoneTypes: ['관제권'], isComplete: true, hasFailure: false },
       },
     ]);
